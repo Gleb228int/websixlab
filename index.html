@@ -1,0 +1,112 @@
+<!DOCTYPE html>
+<html>
+    <head>
+        <meta charset="utf-8">
+        <meta name="viewport" content="width=device-width, initial-scale=1.0">
+        <title>Admin Page</title>
+        <link rel="stylesheet" href="style.css">
+    </head>
+    <body>
+        <div class="main-container">
+            <div class="middle-grid">
+                <div class="left-grid">
+                    <div>
+                        <div class="header">
+                            <div class="box-x">XBOX</div>
+                            <div>SometextSomeTextSomeTextSomeTextSomeTextSomeTextSometextSomeTextSomeTextSomeTextSomeTextSomeTextSometextSomeTextSomeTextSomeTextSomeTextSomeTextSometextSomeTextSomeTextSomeTextSomeTextSomeTextSometextSomeTextSomeTextSomeTextSomeTextSomeTextSometextSomeTextSomeTextSomeTextSomeTextSomeTextSometextSomeTextSomeTextSomeTextSomeTextSomeTextSometextSomeTextSomeTextSomeTextSomeTextSomeTextSometextSomeTextSomeTextSomeTextSomeTextSomeText</div>
+                        </div>
+                        <div class="content-grid">
+                            <div class="left-side-page">
+                                <div>SometextSomeTextSomeTextSomeTextSomeTextSomeTextSometextSomeTextSomeTextSomeTextSomeTextSomeTextSometextSomeTextSomeTextSomeTextSomeTextSomeTextSometextSomeTextSomeTextSomeTextSomeTextSomeTextSometextSomeTextSomeTextSomeTextSomeTextSomeTextSometextSomeTextSomeTextSomeTextSomeTextSomeTextSometextSomeTextSomeTextSomeTextSomeTextSomeTextSometextSomeTextSomeTextSomeTextSomeTextSomeTextSometextSomeTextSomeTextSomeTextSomeTextSomeText</div>
+                                <ol>
+                                    <li><a href="index.html">Admin Page</a></li>
+                                    <li><a href="page2.html">Viewer Page</a></li>
+                                </ol>
+                            </div>
+                            <div class="text-grid">
+                                <div class="header-of-text">
+                                    <p>Carousel Settings (Block 4)</p>
+                                </div>
+                                <div class="main-text">
+                                    <div class="admin-form">
+                                        <h3>Create Carousel</h3>
+                                        <div id="inputs-container"></div>
+                                        <button onclick="addSlideField()">+ Add Slide</button>
+                                        <hr>
+                                        <button onclick="saveToServer()">Save to Server</button>
+                                        <p id="status-msg"></p>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <div class="right-side-page">
+                    <p>Right Sidebar</p>
+                </div>
+            </div>
+            <div class="fotter">
+                <div>SometextSomeTextSomeTextSomeTextSomeTextSomeTextSometextSomeTextSomeTextSomeTextSomeTextSomeTextSometextSomeTextSomeTextSomeTextSomeTextSomeTextSometextSomeTextSomeTextSomeTextSomeTextSomeTextSometextSomeTextSomeTextSomeTextSomeTextSomeTextSometextSomeTextSomeTextSomeTextSomeTextSomeTextSometextSomeTextSomeTextSomeTextSomeTextSomeTextSometextSomeTextSomeTextSomeTextSomeTextSomeTextSometextSomeTextSomeTextSomeTextSomeTextSomeText</div>
+                <div class="box-y">YBOX</div>
+            </div>
+        </div>
+
+        <script>
+            const container = document.getElementById('inputs-container');
+            const statusMsg = document.getElementById('status-msg');
+
+            function addSlideField() {
+                const div = document.createElement('div');
+                div.className = 'input-group';
+                div.innerHTML = `
+                    <input type="text" placeholder="Image URL (e.g., https://via.placeholder.com/600x400?text=Slide_1)" class="img-url">
+                    <input type="text" placeholder="Alt Text" class="img-alt">
+                    <button onclick="this.parentElement.remove()">Remove</button>
+                `;
+                container.appendChild(div);
+            }
+
+            async function saveToServer() {
+                const inputs = document.querySelectorAll('.input-group');
+                const data = [];
+                inputs.forEach(group => {
+                    const url = group.querySelector('.img-url').value;
+                    const alt = group.querySelector('.img-alt').value;
+                    if(url) data.push({ url, alt });
+                });
+
+                // Clear previous message
+                statusMsg.innerText = "Saving...";
+                statusMsg.style.color = "orange";
+                
+                try {
+                    const response = await fetch('server.php', {
+                        method: 'POST',
+                        headers: { 'Content-Type': 'application/json' },
+                        body: JSON.stringify(data)
+                    });
+                    
+                    if (response.ok) {
+                        statusMsg.innerText = "Saved successfully!";
+                        statusMsg.style.color = "green";
+                    } else {
+                        // Attempt to read server error message
+                        const errorText = await response.text();
+                        statusMsg.innerText = `Error saving data. Status: ${response.status}. Response: ${errorText.substring(0, 50)}...`;
+                        statusMsg.style.color = "red";
+                    }
+                } catch (error) {
+                    console.error("Connection error:", error);
+                    statusMsg.innerText = "Connection error. Ensure PHP server is running and accessible.";
+                    statusMsg.style.color = "red";
+                }
+            }
+            
+            // Initialize with one field
+            if (container.children.length === 0) {
+                 addSlideField();
+            }
+           
+        </script>
+    </body>
+</html>

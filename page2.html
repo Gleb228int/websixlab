@@ -1,0 +1,138 @@
+<!DOCTYPE html>
+<html>
+    <head>
+        <meta charset="utf-8">
+        <meta name="viewport" content="width=device-width, initial-scale=1.0">
+        <title>Viewer Page</title>
+        <link rel="stylesheet" href="style.css">
+    </head>
+    <body>
+        <div class="main-container">
+            <div class="middle-grid">
+                <div class="left-grid">
+                    <div>
+                        <div class="header">
+                            <div class="box-x">XBOX</div>
+                            <div>SometextSomeTextSomeTextSomeTextSomeTextSomeTextSometextSomeTextSomeTextSomeTextSomeTextSomeTextSometextSomeTextSomeTextSomeTextSomeTextSomeTextSometextSomeTextSomeTextSomeTextSomeTextSomeTextSometextSomeTextSomeTextSomeTextSomeTextSomeTextSometextSomeTextSomeTextSomeTextSomeTextSomeTextSometextSomeTextSomeTextSomeTextSomeTextSomeTextSometextSomeTextSomeTextSomeTextSomeTextSomeTextSometextSomeTextSomeTextSomeTextSomeTextSomeText</div>
+                        </div>
+                        <div class="content-grid">
+                            <div class="left-side-page">
+                                <div>SometextSomeTextSomeTextSomeTextSomeTextSomeTextSometextSomeTextSomeTextSomeTextSomeTextSomeTextSometextSomeTextSomeTextSomeTextSomeTextSomeTextSometextSomeTextSomeTextSomeTextSomeTextSomeTextSometextSomeTextSomeTextSomeTextSomeTextSomeTextSometextSomeTextSomeTextSomeTextSomeTextSomeTextSometextSomeTextSomeTextSomeTextSomeTextSomeTextSometextSomeTextSomeTextSomeTextSomeTextSomeTextSometextSomeTextSomeTextSomeTextSomeTextSomeText</div>
+                                <ol>
+                                    <li><a href="index.html">Admin Page</a></li>
+                                    <li><a href="page2.html">Viewer Page</a></li>
+                                </ol>
+                            </div>
+                            <div class="text-grid">
+                                <div class="header-of-text">
+                                    <p>Live Carousel (Block 4)</p>
+                                </div>
+                                <div class="main-text">
+                                    <div id="carousel-root">
+                                        <p>Loading...</p>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <div class="right-side-page">
+                    <p>Right Sidebar</p>
+                </div>
+            </div>
+            <div class="fotter">
+                <div>SometextSomeTextSomeTextSomeTextSomeTextSomeTextSometextSomeTextSomeTextSomeTextSomeTextSomeTextSometextSomeTextSomeTextSomeTextSomeTextSomeTextSometextSomeTextSomeTextSomeTextSomeTextSomeTextSometextSomeTextSomeTextSomeTextSomeTextSomeTextSometextSomeTextSomeTextSomeTextSomeTextSomeTextSometextSomeTextSomeTextSomeTextSomeTextSomeTextSometextSomeTextSomeTextSomeTextSomeTextSomeTextSometextSomeTextSomeTextSomeTextSomeTextSomeText</div>
+                <div class="box-y">YBOX</div>
+            </div>
+        </div>
+
+        <script>
+            let currentDataJSON = '';
+            let currentIndex = 0;
+            let totalSlides = 0;
+            const carouselRoot = document.getElementById('carousel-root');
+
+            async function checkUpdates() {
+                try {
+                    const response = await fetch('server.php');
+                    
+                    if (!response.ok) {
+                        carouselRoot.innerHTML = '<p style="color: red;">Error: Server responded with status ' + response.status + '.</p>';
+                        throw new Error("Fetch failed with status " + response.status);
+                    }
+                    
+                    const newJSON = await response.text();
+                    
+                    if (newJSON !== currentDataJSON) {
+                        currentDataJSON = newJSON;
+                        const data = JSON.parse(newJSON);
+                        renderCarousel(data);
+                    }
+                } catch (e) {
+                    console.error("Fetch/Parse Error:", e);
+                    if (carouselRoot.innerHTML.indexOf('Error') === -1) {
+                         carouselRoot.innerHTML = '<p style="color: red;">Error loading data or connecting to server. Ensure PHP is running and the data file is accessible.</p>';
+                    }
+                }
+            }
+
+            function renderCarousel(data) {
+                if (!data || data.length === 0) {
+                    carouselRoot.innerHTML = "<p>No slides available. Please create them on the Admin Page.</p>";
+                    return;
+                }
+
+                totalSlides = data.length;
+                
+                // If the number of slides changed, reset index to prevent out-of-bounds error
+                if (totalSlides < currentIndex + 1) {
+                    currentIndex = 0;
+                }
+
+                let slidesHTML = '';
+                data.forEach(item => {
+                    slidesHTML += `
+                        <div class="carousel-slide">
+                            <img src="${item.url}" alt="${item.alt}">
+                        </div>
+                    `;
+                });
+
+                carouselRoot.innerHTML = `
+                    <div class="custom-carousel">
+                        <div class="carousel-track" id="track">
+                            ${slidesHTML}
+                        </div>
+                        <button class="carousel-btn prev-btn" onclick="moveSlide(-1)">&#10094;</button>
+                        <button class="carousel-btn next-btn" onclick="moveSlide(1)">&#10095;</button>
+                    </div>
+                `;
+                updateTrack();
+            }
+
+            function moveSlide(direction) {
+                currentIndex += direction;
+                if (currentIndex < 0) {
+                    currentIndex = totalSlides - 1;
+                } else if (currentIndex >= totalSlides) {
+                    currentIndex = 0;
+                }
+                updateTrack();
+            }
+
+            function updateTrack() {
+                const track = document.getElementById('track');
+                if(track) {
+                    track.style.transform = `translateX(-${currentIndex * 100}%)`;
+                }
+            }
+
+            // Expose function globally for HTML onclick (Vanilla JS)
+            window.moveSlide = moveSlide;
+            
+            checkUpdates();
+            // Periodic asynchronous check every 5 seconds (Task 2e)
+            setInterval(checkUpdates, 5000); 
+        </script>
+    </body>
+</html>
